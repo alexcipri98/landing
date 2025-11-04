@@ -2,6 +2,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { useState, FormEvent } from 'react'
 import { motion } from 'framer-motion'
+import { useRouter } from 'next/navigation' // ✅ Nuevo: para redirigir tras enviar
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,7 +11,7 @@ const supabase = createClient(
 
 export default function CTAForm() {
   const [loading, setLoading] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const router = useRouter() // ✅ inicializamos router
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -23,7 +24,9 @@ export default function CTAForm() {
     try {
       const { error } = await supabase.from('leads').insert([{ name, email }])
       if (error) throw error
-      setSubmitted(true)
+
+      // ✅ Redirigimos a /gracias tras guardar correctamente
+      router.push('/gracias')
     } catch (err) {
       console.error('❌ Error al registrar lead:', err)
       alert('Hubo un error al enviar el formulario. Por favor, inténtalo de nuevo.')
@@ -31,23 +34,6 @@ export default function CTAForm() {
       setLoading(false)
     }
   }
-
-  if (submitted)
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-green-50 border border-green-200 rounded-3xl p-10 text-center shadow-xl max-w-3xl mx-auto backdrop-blur-xl"
-      >
-        <h3 className="text-3xl font-bold text-green-800 mb-4">¡Gracias por unirte a Facturalix! 🎉</h3>
-        <p className="text-green-700 text-lg mb-3">
-          Te has unido a la lista de espera para probar nuestra plataforma de automatización de facturas.
-        </p>
-        <p className="text-green-600">
-          Pronto te daremos acceso anticipado con beneficios exclusivos para early adopters.
-        </p>
-      </motion.div>
-    )
 
   return (
     <main className="relative flex flex-col items-center justify-start min-h-screen overflow-hidden">
@@ -59,20 +45,20 @@ export default function CTAForm() {
       <div className="absolute bottom-[-200px] right-[-100px] w-[500px] h-[500px] bg-purple-400 opacity-20 rounded-full blur-3xl" />
 
       {/* Hero reducido */}
-        <motion.section
+      <motion.section
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
         className="relative z-10 text-center max-w-4xl mx-auto px-6 pt-6 pb-8 md:pt-10 md:pb-10"
-        >
+      >
         <h1 className="text-5xl md:text-6xl font-extrabold text-blue-950 mb-4 drop-shadow-sm">
-            Deja que Facturalix gestione tus facturas 💼
+          Deja que Facturalix gestione tus facturas 💼
         </h1>
         <p className="text-lg md:text-xl text-gray-700 leading-relaxed mb-8">
-            Facturalix recibe tus facturas por email, las analiza automáticamente y guarda los datos
-            importantes para que tú te enfoques en lo que realmente importa: tu negocio.
+          Facturalix recibe tus facturas por email, las analiza automáticamente y guarda los datos
+          importantes para que tú te enfoques en lo que realmente importa: tu negocio.
         </p>
-        </motion.section>
+      </motion.section>
 
       {/* Formulario con efecto glass */}
       <motion.div
